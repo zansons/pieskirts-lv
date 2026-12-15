@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Klienta portāls: Piešķirts</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/portals/portal.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="skip" href="#saturs">Pāriet uz saturu</a>
+<div class="draft-banner">MELNRAKSTS: portāla teksti gaida apstiprinājumu.</div>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="/"><span class="mark" aria-hidden="true">€</span>Piešķirts<span class="tld">.lv</span></a>
+    <nav class="main" aria-label="Galvenā navigācija">
+      <span class="links">
+        <a href="/#programmas">Programmas</a>
+        <a href="/#process">Kā strādājam</a>
+        <a href="/#cenas">Cenas</a>
+        <a href="/#buj">BUJ</a>
+        <a href="/portals/" aria-current="page">Klienta portāls</a>
+      </span>
+      <button class="btn ghost portal-logout" type="button" id="logout" hidden>Iziet</button>
+    </nav>
+  </div>
+</header>
+
+<main id="saturs" class="portal">
+  <div class="wrap">
+    <noscript><p class="note">Klienta portālam vajadzīgs JavaScript.</p></noscript>
+    <p class="status" id="msg" role="status" aria-live="polite"></p>
+
+    <section id="v-off" class="pview" hidden>
+      <h1>Klienta portāls</h1>
+      <p class="sub">Portāls vēl nav pieejams. Dokumentus lūdzam sūtīt uz <a class="info-mail" href="mailto:info@pieskirts.lv">info@pieskirts.lv</a>.</p>
+    </section>
+
+    <section id="v-login" class="pview" hidden aria-labelledby="h-login">
+      <h1 id="h-login">Klienta portāls</h1>
+      <p class="sub">Ievadiet e-pasta adresi, ko norādījāt sadarbībā ar mums. Nosūtīsim vienreizēju kodu.</p>
+      <form id="f-email" class="pcard pform" novalidate>
+        <label for="i-email">E-pasta adrese</label>
+        <input id="i-email" name="email" type="email" autocomplete="email" required maxlength="254">
+        <button class="btn" type="submit">Nosūtīt kodu</button>
+      </form>
+      <form id="f-code" class="pcard pform" hidden novalidate>
+        <p id="code-sent" class="hint"></p>
+        <label for="i-code">6 ciparu kods</label>
+        <input id="i-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+        <button class="btn" type="submit">Ieiet portālā</button>
+        <button class="linkbtn" type="button" id="b-restart">Ievadīt citu adresi</button>
+      </form>
+      <p class="hint">Portālā tiek saglabāta tikai jūsu pieslēgšanās sesija šajā pārlūkā (nepieciešama portāla darbībai). Sīkāk <a href="/privatuma-politika.html">privātuma politikā</a>.</p>
+    </section>
+
+    <section id="v-link" class="pview" hidden aria-labelledby="h-link">
+      <h1 id="h-link">Klienta portāls</h1>
+      <p class="sub">Lai ieietu portālā, nospiediet pogu.</p>
+      <button class="btn" type="button" id="b-link">Ieiet portālā</button>
+    </section>
+
+    <section id="v-list" class="pview" hidden aria-labelledby="h-list">
+      <h1 id="h-list">Jūsu pieteikumi</h1>
+      <p class="sub" id="who"></p>
+      <div id="cases" class="grid c2"></div>
+    </section>
+
+    <section id="v-case" class="pview" hidden aria-labelledby="h-case">
+      <p><a href="#/">Atpakaļ uz pieteikumiem</a></p>
+      <h1 id="h-case"></h1>
+      <div id="case-body"></div>
+    </section>
+
+    <p class="hint pfoot">Jautājumi? Rakstiet uz <a class="info-mail" href="mailto:info@pieskirts.lv">info@pieskirts.lv</a>.</p>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><strong>Piešķirts</strong> · Pakalpojumu sniedz: Žanis Peiners (fiziska persona). Uzņēmums nav reģistrēts. · <a href="mailto:info@pieskirts.lv">info@pieskirts.lv</a></div>
+    <div><a href="/privatuma-politika.html">Privātuma politika</a></div>
+  </div>
+</footer>
+<script src="/portals/config.js" defer></script>
+<script src="/portals/vendor/supabase-js-2.120.0.umd.js" defer></script>
+<script src="/portals/portal.js" defer></script>
+</body>
+</html>

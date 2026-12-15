@@ -1,0 +1,9 @@
+<!-- Supabase Auth "Magic Link" template (MELNRAKSTS, teksts jāapstiprina Žanim). Paste into Dashboard > Authentication > Emails > Magic Link. -->
+<p>Labdien!</p>
+<p>Jūsu ieejas kods Piešķirts klienta portālā:</p>
+<p style="font-size:24px;font-weight:bold;letter-spacing:4px">{{ .Token }}</p>
+<p>Kods derīgs 15 minūtes. Ievadiet to portāla lapā, kurā to pieprasījāt.</p>
+<p>Vai arī atveriet šo saiti un nospiediet pogu "Ieiet portālā":<br>
+<a href="https://pieskirts.lv/portals/?token_hash={{ .TokenHash }}&amp;type=email">https://pieskirts.lv/portals/</a></p>
+<p>Ja jūs kodu neprasījāt, šo vēstuli varat ignorēt. Neviens no Piešķirts jums nekad neprasīs šo kodu.</p>
+<p>Ar cieņu,<br>Piešķirts<br>info@pieskirts.lv</p>
