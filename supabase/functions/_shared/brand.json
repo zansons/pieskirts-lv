@@ -1,0 +1,21 @@
+{
+  "code": "pieskirts",
+  "name": "Piešķirts",
+  "domain": "pieskirts.lv",
+  "portal_url": "https://pieskirts.lv/portals/",
+  "info_email": "info@pieskirts.lv",
+  "signature_lv": "Ar cieņu,\nŽanis Peiners, Piešķirts",
+  "ack_subject": "Jūsu pieteikums ir saņemts",
+  "ack_body_lv": "Labdien! Paldies, jūsu pieteikums ir saņemts. Mēs to izskatīsim un sazināsimies ar jums 1 darba dienas laikā. Ar cieņu, Žanis Peiners, Piešķirts",
+  "ack_body_source": "/workspace/granti/form_ack_body.txt (approved by Žanis; keep identical to the poller's auto_ack text)",
+  "consent_text_version": "pieskirts-form-2026-11-07",
+  "services": [
+    "Atbilstības pārbaude (nezinu, kura programma)",
+    "LIAA eksporta atbalsta darbību plāns",
+    "LIAA inovāciju vaučers",
+    "LIAA atbalsts EK projektu izstrādei",
+    "ALTUM programma",
+    "CFLA / ES fondu atlase",
+    "Atskaites / maksājuma pieprasījums"
+  ]
+}

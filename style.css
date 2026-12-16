@@ -99,3 +99,12 @@ footer .wrap{display:grid;gap:14px}
 @media(max-width:480px){header.top .wrap{flex-wrap:wrap;gap:6px;padding-top:6px;padding-bottom:6px}nav.main{gap:4px}.logo{font-size:18px;gap:6px}nav.main .lang{padding:5px 7px;font-size:13px}nav.main a.btn{padding:7px 10px!important;font-size:14px!important}}
 @media(max-width:374px){nav.main{width:100%;justify-content:space-between}}
 html,body{overflow-x:clip}
+/* Provizorisks atbilstības rezultāts zem pieteikuma formas (form.js) */
+.intake-result{margin-top:18px;display:grid;gap:12px}
+.intake-result[hidden]{display:none}
+.intake-result h3{margin:0;font-size:20px}
+.intake-result .card p{margin:0 0 6px}
+.intake-result ul{padding-left:20px;margin:6px 0 10px}
+.verdict{font-weight:700}
+.verdict.pass{color:#146c2e}.verdict.unclear{color:#5a4300}.verdict.fail{color:#8a1c12}
+form.step2{margin-top:4px}

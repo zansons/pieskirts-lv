@@ -1,0 +1,91 @@
+# Supabase CLI config for the Piešķirts client portal (project in Frankfurt, eu-central-1).
+# Used by "supabase link" + "supabase config push" + "supabase functions deploy". No secrets in here:
+# values written as env(NAME) are read from the shell environment when pushing.
+project_id = "pieskirts-portal"
+
+[api]
+enabled = true
+port = 54321
+# Only the public schema is exposed. The "private" schema (helpers) must never be added here.
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 17
+
+[db.seed]
+enabled = false
+
+[storage]
+enabled = true
+file_size_limit = "25MiB"
+
+[auth]
+enabled = true
+site_url = "https://pieskirts.lv/portals/"
+additional_redirect_urls = ["https://pieskirts.lv/portals/", "http://127.0.0.1:8080/portals/"]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+refresh_token_reuse_interval = 10
+# Invite only: accounts are created by the bot (bot-api promote / new-case), never by sign up.
+enable_signup = false
+enable_anonymous_sign_ins = false
+enable_manual_linking = false
+
+[auth.rate_limit]
+email_sent = 30
+sign_in_sign_ups = 30
+token_verifications = 30
+token_refresh = 150
+
+# Session limits are a Pro plan feature; enable after the upgrade.
+# [auth.sessions]
+# timebox = "720h"
+# inactivity_timeout = "168h"
+
+[auth.email]
+enable_signup = false
+double_confirm_changes = true
+enable_confirmations = false
+secure_password_change = true
+max_frequency = "60s"
+otp_length = 6
+otp_expiry = 900
+
+# signInWithOtp sends the "magic link" template; it carries both the 6 digit code and a link.
+[auth.email.template.magic_link]
+subject = "Jūsu ieejas kods Piešķirts klienta portālā"
+content_path = "./supabase/templates/login_code.html"
+
+[auth.email.smtp]
+enabled = true
+host = "env(PORTAL_SMTP_HOST)"
+port = 465
+user = "info@pieskirts.lv"
+pass = "env(PORTAL_SMTP_PASS)"
+admin_email = "info@pieskirts.lv"
+sender_name = "Piešķirts"
+
+[auth.external.apple]
+enabled = false
+[auth.external.google]
+enabled = false
+
+[edge_runtime]
+enabled = true
+policy = "per_worker"
+deno_version = 2
+
+# All functions check their own credentials (CORS + rate limits, bot key, or cron secret).
+[functions.submit-intake]
+verify_jwt = false
+[functions.request-login]
+verify_jwt = false
+[functions.bot-api]
+verify_jwt = false
+[functions.send-mail]
+verify_jwt = false
+[functions.retention]
+verify_jwt = false

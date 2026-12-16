@@ -1,0 +1,347 @@
+{
+  "_comment": "Eligibility rules for the provisional check on pieskirts.lv. Validator review by Levi 2026-12-16 (Žanis delegated the copy and rules approval on 16.12.2026). Owned by the Pieskirts bot: recheck each programme on its source page and update status and checked_on (YYYY-MM-DD). A programme whose checked_on is older than stale_after_days or whose status is not open always shows jāprecizē; status closed hides it. Never add numbers that are not on the source page.",
+  "brand": "pieskirts",
+  "version": "2026-12-16",
+  "stale_after_days": 30,
+  "service_map": {
+    "Atbilstības pārbaude (nezinu, kura programma)": [
+      "liaa_export_plan",
+      "liaa_voucher",
+      "liaa_ek_projects",
+      "altum",
+      "cfla"
+    ],
+    "LIAA eksporta atbalsta darbību plāns": [
+      "liaa_export_plan"
+    ],
+    "LIAA inovāciju vaučers": [
+      "liaa_voucher"
+    ],
+    "LIAA atbalsts EK projektu izstrādei": [
+      "liaa_ek_projects"
+    ],
+    "ALTUM programma": [
+      "altum"
+    ],
+    "CFLA / ES fondu atlase": [
+      "cfla"
+    ],
+    "Atskaites / maksājuma pieprasījums": []
+  },
+  "no_programme_text_lv": "Atskaites un maksājuma pieprasījumus izvērtējam individuāli pēc jūsu līguma ar iestādi.",
+  "step2": [
+    {
+      "field": "sector",
+      "label_lv": "Uzņēmuma galvenā nozare",
+      "options": [
+        "ražošana",
+        "informācijas un komunikāciju tehnoloģijas",
+        "citi pakalpojumi",
+        "tirdzniecība",
+        "finanšu pakalpojumi",
+        "azartspēles",
+        "lauksaimniecība, zivsaimniecība vai akvakultūra",
+        "nekustamais īpašums",
+        "Nezinu"
+      ]
+    },
+    {
+      "field": "employees",
+      "label_lv": "Darbinieku skaits",
+      "options": [
+        "līdz 9",
+        "10 līdz 49",
+        "50 līdz 249",
+        "250 un vairāk",
+        "Nezinu"
+      ]
+    },
+    {
+      "field": "turnover",
+      "label_lv": "Apgrozījums pēdējā gadā",
+      "options": [
+        "līdz 100 tūkst. EUR",
+        "100 tūkst. līdz 1 milj. EUR",
+        "1 līdz 10 milj. EUR",
+        "virs 10 milj. EUR",
+        "Nezinu"
+      ]
+    },
+    {
+      "field": "company_age",
+      "label_lv": "Uzņēmuma darbības ilgums",
+      "options": [
+        "mazāk par gadu vai vēl nav noslēgta pirmā gada apgrozījuma",
+        "vairāk par gadu",
+        "Nezinu"
+      ]
+    },
+    {
+      "field": "finance_target",
+      "label_lv": "Ko plānojat finansēt",
+      "options": [
+        "izstādes ārvalstīs",
+        "mārketings ārvalstīs",
+        "jauns produkts vai tehnoloģija",
+        "aprīkojums",
+        "cits",
+        "Nezinu"
+      ]
+    },
+    {
+      "field": "planned_cost",
+      "label_lv": "Aptuvenās plānotās izmaksas",
+      "options": [
+        "līdz 10 tūkst. EUR",
+        "10 līdz 50 tūkst. EUR",
+        "50 līdz 200 tūkst. EUR",
+        "virs 200 tūkst. EUR",
+        "Nezinu"
+      ]
+    },
+    {
+      "field": "activities",
+      "label_lv": "Vai aktivitātes jau ir sākušās vai samaksātas",
+      "options": [
+        "nē, tikai plānotas",
+        "jā, uzsāktas vai daļēji samaksātas",
+        "jā, jau pilnībā notikušas",
+        "Nezinu"
+      ]
+    },
+    {
+      "field": "de_minimis",
+      "label_lv": "Vai pēdējos trīs gados esat saņēmuši de minimis atbalstu",
+      "options": [
+        "nē",
+        "jā, līdz 50 tūkst. EUR",
+        "jā, vairāk par 50 tūkst. EUR",
+        "Nezinu"
+      ]
+    },
+    {
+      "field": "tax_debt",
+      "label_lv": "Vai uzņēmumam ir nodokļu parāds virs 150 EUR",
+      "options": [
+        "nē",
+        "jā",
+        "Nezinu"
+      ]
+    }
+  ],
+  "global_conditions": [
+    {
+      "field": "tax_debt",
+      "op": "in",
+      "value": [
+        "nē"
+      ],
+      "pass_text_lv": "Nodokļu parāda nav.",
+      "fail_op": "warn",
+      "fail_text_lv": "Ar nodokļu parādu virs 150 EUR (EK projektu atbalstam virs 1000 EUR) atbalstu nepiešķir. Pēc parāda nomaksas varam pārbaudīt vēlreiz.",
+      "unknown_text_lv": "Nodokļu parādu pārbaudīsim publiskajos datos."
+    }
+  ],
+  "notes_lv": [
+    "Atlikušo de minimis apjomu pārbaudīsim Finanšu ministrijas de minimis uzskaites sistēmā paši.",
+    "Pēc atbalsta piešķiršanas atskaites un maksājuma pieprasījumi nav iekļauti fiksētajā maksā vai veiksmes maksā: katra atskaite vai maksājuma pieprasījums maksā 100 līdz 200 EUR, cenu saskaņojam pirms darba."
+  ],
+  "programmes": [
+    {
+      "code": "liaa_export_plan",
+      "name_lv": "LIAA MVU eksporta atbalsta darbību plāns",
+      "status": "open",
+      "source_url": "https://liaa.business.gov.lv/atbalsta-iespejas/eksporta-atbalsta-darbibu-plans",
+      "checked_on": "2026-12-16",
+      "conditions": [
+        {
+          "field": "employees",
+          "op": "in",
+          "value": [
+            "līdz 9",
+            "10 līdz 49",
+            "50 līdz 249"
+          ],
+          "pass_text_lv": "Pēc darbinieku skaita uzņēmums var būt MVU.",
+          "fail_op": "fail",
+          "fail_text_lv": "Programma paredzēta mazajiem un vidējiem uzņēmumiem (MVU).",
+          "unknown_text_lv": "MVU statusu pārbaudīsim publiskajos datos."
+        },
+        {
+          "field": "sector",
+          "op": "not_in",
+          "value": [
+            "tirdzniecība",
+            "finanšu pakalpojumi",
+            "azartspēles",
+            "lauksaimniecība, zivsaimniecība vai akvakultūra"
+          ],
+          "pass_text_lv": "Nozare nav starp programmā neatbalstāmajām.",
+          "fail_op": "fail",
+          "fail_text_lv": "Tirdzniecības, finanšu starpniecības (izņemot finanšu tehnoloģijas), azartspēļu un lauksaimniecības primārās ražošanas, zvejniecības un akvakultūras nozare šajā programmā netiek atbalstīta.",
+          "unknown_text_lv": "Nozari pārbaudīsim pēc NACE koda."
+        },
+        {
+          "field": "company_age",
+          "op": "in",
+          "value": [
+            "vairāk par gadu"
+          ],
+          "pass_text_lv": "Atbalsta apmēru rēķina no pēdējā noslēgtā gada apgrozījuma.",
+          "fail_op": "fail",
+          "fail_text_lv": "Jaundibināti uzņēmumi un uzņēmumi bez apgrozījuma pēdējā noslēgtajā finanšu gadā šai programmai nevar pieteikties.",
+          "unknown_text_lv": "Darbības ilgumu un apgrozījumu pārbaudīsim publiskajos datos."
+        },
+        {
+          "field": "activities",
+          "op": "not_in",
+          "value": [
+            "jā, jau pilnībā notikušas"
+          ],
+          "pass_text_lv": "Plānā var iekļaut plānotas un uzsāktas darbības.",
+          "fail_op": "fail",
+          "fail_text_lv": "Plānā nevar iekļaut darbības, kas jau ir pilnībā notikušas.",
+          "unknown_text_lv": "Darbību statusu precizēsim."
+        },
+        {
+          "field": "finance_target",
+          "op": "in",
+          "value": [
+            "izstādes ārvalstīs",
+            "mārketings ārvalstīs"
+          ],
+          "pass_text_lv": "Eksporta darbības atbilst programmas mērķim.",
+          "fail_op": "warn",
+          "fail_text_lv": "Programma paredzēta eksporta darbībām, jūsu mērķi pārbaudīsim.",
+          "unknown_text_lv": "Plānotās darbības precizēsim."
+        }
+      ],
+      "facts_lv": "Līdz 40 000 EUR gadā (de minimis), līdz 60 % no izmaksām un ne vairāk kā 30 % no pēdējā noslēgtā gada neto apgrozījuma. Pieteikumus pieņem līdz 31.12.2027 vai kamēr pietiek finansējuma, maksājuma pieprasījumus līdz nākamā gada 31. martam (2027. gada darbībām līdz 31.03.2028). Pašpārbaudes kalkulatorā vajag vismaz 9 punktus."
+    },
+    {
+      "code": "liaa_voucher",
+      "name_lv": "LIAA inovāciju vaučers",
+      "status": "open",
+      "source_url": "https://liaa.business.gov.lv/atbalsta-iespejas/inovaciju-vauceru-atbalsts",
+      "checked_on": "2026-12-16",
+      "conditions": [
+        {
+          "field": "employees",
+          "op": "in",
+          "value": [
+            "līdz 9",
+            "10 līdz 49",
+            "50 līdz 249"
+          ],
+          "pass_text_lv": "Pēc darbinieku skaita uzņēmums var būt MVU.",
+          "fail_op": "fail",
+          "fail_text_lv": "Vaučers paredzēts tikai mazajiem un vidējiem uzņēmumiem (MVU).",
+          "unknown_text_lv": "MVU statusu pārbaudīsim publiskajos datos."
+        },
+        {
+          "field": "finance_target",
+          "op": "in",
+          "value": [
+            "jauns produkts vai tehnoloģija"
+          ],
+          "pass_text_lv": "Jauna produkta vai tehnoloģijas izstrāde atbilst vaučera mērķim.",
+          "fail_op": "warn",
+          "fail_text_lv": "Vaučers paredzēts jauna produkta vai tehnoloģijas izstrādei viedās specializācijas (RIS3) jomās, jūsu mērķi pārbaudīsim.",
+          "unknown_text_lv": "Plānoto mērķi precizēsim."
+        },
+        {
+          "field": "activities",
+          "op": "in",
+          "value": [
+            "nē, tikai plānotas"
+          ],
+          "pass_text_lv": "Darbs vēl nav sākts, tātad pakalpojuma sniedzēju var izvēlēt ar cenu aptauju.",
+          "fail_op": "warn",
+          "fail_text_lv": "Vaučeru izmanto darbiem, ko pēc LIAA līguma veic ar cenu aptaujā izvēlēts pakalpojuma sniedzējs, tāpēc jau uzsāktus darbus pārbaudīsim.",
+          "unknown_text_lv": "Darbu statusu precizēsim."
+        }
+      ],
+      "facts_lv": "Iepazīšanās vaučers līdz 10 000 EUR (100 %), klasiskais līdz 25 000 EUR (85 %), dizaina līdz 5 000 EUR (85 %), augsti kvalificēta darbinieka piesaiste līdz 25 000 EUR (45 %). De minimis atbalsts. Pieteikumus pieņem, kamēr pietiek finansējuma, īstenošana 12 mēnešos, bet ne ilgāk kā līdz 29.02.2028. Pirms pieteikuma jāveic cenu aptauja ar vismaz 3 pakalpojuma sniedzējiem."
+    },
+    {
+      "code": "liaa_ek_projects",
+      "name_lv": "LIAA atbalsts Eiropas Komisijas projektu izstrādei",
+      "status": "open",
+      "source_url": "https://liaa.business.gov.lv/atbalsta-iespejas/atbalsts-eiropas-komisijas-projektu-izstradei",
+      "checked_on": "2026-12-16",
+      "conditions": [
+        {
+          "field": "employees",
+          "op": "in",
+          "value": [
+            "līdz 9",
+            "10 līdz 49",
+            "50 līdz 249"
+          ],
+          "pass_text_lv": "Pēc darbinieku skaita uzņēmums var būt MVU.",
+          "fail_op": "warn",
+          "fail_text_lv": "Lielais uzņēmums var saņemt atbalstu tikai sadarbībā ar MVU pētniecības un inovāciju darbībās, to pārbaudīsim.",
+          "unknown_text_lv": "Uzņēmuma statusu pārbaudīsim publiskajos datos."
+        },
+        {
+          "field": "sector",
+          "op": "not_in",
+          "value": [
+            "azartspēles",
+            "lauksaimniecība, zivsaimniecība vai akvakultūra",
+            "nekustamais īpašums"
+          ],
+          "pass_text_lv": "Nozare nav starp programmā neatbalstāmajām.",
+          "fail_op": "fail",
+          "fail_text_lv": "Primārās lauksaimniecības, akvakultūras, azartspēļu un nekustamā īpašuma nozare šajā programmā netiek atbalstīta.",
+          "unknown_text_lv": "Nozari pārbaudīsim pēc NACE koda."
+        },
+        {
+          "field": "activities",
+          "op": "not_in",
+          "value": [
+            "jā, jau pilnībā notikušas"
+          ],
+          "pass_text_lv": "Izmaksas var rasties pēc pieteikuma iesniegšanas LIAA.",
+          "fail_op": "fail",
+          "fail_text_lv": "Izmaksas, kas radušās pirms pieteikuma iesniegšanas LIAA, netiek atbalstītas.",
+          "unknown_text_lv": "Darbu statusu precizēsim."
+        }
+      ],
+      "facts_lv": "Līdz 15 000 EUR (de minimis), 50 % no izmaksām projekta pieteikuma sagatavošanai Eiropas Komisijas programmās (piemēram, Apvārsnis Eiropa, Digitālā Eiropa). Izmaksas attiecināmas tikai no pieteikuma iesniegšanas LIAA. Pieteikumus pieņem, kamēr pietiek finansējuma, maksājuma pieprasījumu iesniedz līdz 31.08.2029."
+    },
+    {
+      "code": "altum",
+      "name_lv": "ALTUM programmas",
+      "status": "unknown",
+      "source_url": "https://www.altum.lv/",
+      "checked_on": null,
+      "conditions": []
+    },
+    {
+      "code": "cfla",
+      "name_lv": "CFLA un ES fondu atlases",
+      "status": "unknown",
+      "source_url": "https://www.cfla.gov.lv/lv/2021-2027-programmas",
+      "checked_on": null,
+      "conditions": []
+    },
+    {
+      "code": "liaa_digital_ai",
+      "name_lv": "LIAA atbalsts procesu digitalizācijai un mākslīgā intelekta risinājumiem",
+      "status": "closed",
+      "source_url": "https://liaa.business.gov.lv/atbalsta-iespejas/atbalsts-procesu-digitalizacijai-un-maksliga-intelekta-risinajumiem",
+      "checked_on": "2026-12-16",
+      "conditions": [],
+      "facts_lv": "Pieteikšanās noslēdzās 07.11.2025, LIAA atjaunošanu pašlaik neplāno."
+    }
+  ],
+  "verdicts_lv": {
+    "pass": "visticamāk atbilst",
+    "unclear": "jāprecizē",
+    "fail": "visticamāk neatbilst"
+  },
+  "stale_text_lv": "Programmas aktuālo statusu pārbaudīsim iestādes lapā pirms piedāvājuma.",
+  "no_conditions_text_lv": "Atbilstību izvērtēsim pēc jūsu ieceres un uzņēmuma datiem.",
+  "disclaimer_lv": "Šis ir provizorisks rezultāts, kas balstīts tikai uz jūsu atbildēm. Galīgo vērtējumu sniegsim pēc pārbaudes. Atbalsta piešķiršanu negarantējam: lēmumu pieņem atbalsta sniedzējs. Atbildēsim no info@pieskirts.lv 1 darba dienas laikā."
+}

@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /portals/
 
 Sitemap: https://pieskirts.lv/sitemap.xml

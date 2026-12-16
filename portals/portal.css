@@ -1,0 +1,41 @@
+/* Klienta portāls: papildina /style.css (tās pašas krāsas, fonti, galvene un kājene). */
+main.portal{padding:32px 0 48px;min-height:60vh}
+main.portal h1{font-size:clamp(26px,4vw,36px);margin:8px 0 8px;letter-spacing:-.4px}
+.pview{margin-bottom:24px}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:0 0 16px}
+.pform{display:grid;gap:10px;max-width:440px}
+.pform .btn{justify-self:start}
+.linkbtn{background:none;border:0;color:var(--brand);text-decoration:underline;font:inherit;cursor:pointer;padding:4px 0;justify-self:start}
+.portal-logout{padding:7px 12px;font-size:15px}
+.portal-logout[hidden]{display:none}
+.case-card{display:block;text-decoration:none;color:var(--ink)}
+.case-card:hover{border-color:var(--brand)}
+.case-card h2{font-size:19px;margin:0 0 6px}
+.case-card p{margin:0 0 4px;color:var(--muted);font-size:15.5px}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--soft);color:var(--ink);border:1px solid var(--line);white-space:nowrap}
+.chip.missing{background:#fff4d6;border-color:#f0dc9c;color:#5a4300}
+.chip.uploaded{background:#e8f0fe;border-color:#c6d6f7;color:#1a3d8f}
+.chip.accepted{background:var(--tint);border-color:#bcd9c9;color:var(--brand-dark)}
+.chip.rejected{background:#fde8e7;border-color:#f5c2bf;color:#8a1c12}
+ol.tracker{list-style:none;padding:0;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:6px}
+ol.tracker li{font-size:13.5px;padding:6px 10px;border-radius:8px;background:var(--soft);color:var(--muted);border:1px solid var(--line)}
+ol.tracker li.done{background:var(--tint);color:var(--brand-dark)}
+ol.tracker li.current{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:700}
+.side-state{margin:0 0 10px}
+h2.psec{font-size:21px;margin:26px 0 10px}
+ul.plist{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ul.plist li{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.req-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.req-head strong{font-size:16px}
+.req-help{color:var(--muted);font-size:14.5px;margin:4px 0 0}
+.req-reason{color:#8a1c12;font-size:14.5px;margin:6px 0 0}
+.req-actions{margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.req-actions input[type=text]{max-width:340px}
+.req-actions .btn{padding:9px 16px;font-size:15px}
+.overdue{color:#8a1c12;font-weight:700}
+.meta{color:var(--muted);font-size:14px}
+.filebtn{position:relative;overflow:hidden}
+.visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pfoot{margin-top:28px}
+.stage-note{background:#fff;border-left:4px solid var(--accent);padding:10px 14px;border-radius:6px;margin:0 0 8px}
+[hidden]{display:none!important}

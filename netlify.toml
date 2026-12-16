@@ -1,4 +1,49 @@
 # pieskirts.lv on Netlify (free): force HTTPS, apex canonical
+
+# Static site, no framework. The build step only writes portals/config.js and the Supabase host in
+# _headers from the environment variables PORTAL_SUPABASE_URL and PORTAL_SUPABASE_PUBLISHABLE_KEY.
+# Without them the site behaves exactly as before (form uses Web3Forms, portal shows "not available").
+[build]
+  publish = "."
+  command = "sh tools/netlify-build.sh"
+
+# Repo internals (backend code, bot scripts, tests, docs) are not part of the website.
+[[redirects]]
+  from = "/supabase/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/bot/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/tests/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/tools/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/SETUP.md"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/PORTAL.md"
+  to = "/404.html"
+  status = 404
+  force = true
+
 [[redirects]]
   from = "https://www.pieskirts.lv/*"
   to = "https://pieskirts.lv/:splat"
