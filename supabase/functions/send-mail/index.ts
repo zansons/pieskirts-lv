@@ -13,7 +13,7 @@ export async function handle(req: Request): Promise<Response> {
   if (error) return json({ ok: false, error: error.message }, 500);
   if (!rows || rows.length === 0) return json({ ok: true, sent: 0 });
   const transport = nodemailer.createTransport({
-    host: env("SMTP_HOST", "smtp.zoho.com"), port: Number(env("SMTP_PORT", "465")), secure: true,
+    host: env("SMTP_HOST", "smtppro.zoho.com"), port: Number(env("SMTP_PORT", "465")), secure: true,
     auth: { user: env("SMTP_USER"), pass: env("SMTP_PASS") },
   });
   const from = '"' + brand.name + '" <' + env("MAIL_FROM", brand.info_email) + ">";

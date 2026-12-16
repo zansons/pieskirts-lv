@@ -32,8 +32,10 @@ mkdir -p $TMP/e2e
 CHROME_BIN="${CHROME_BIN:-$(command -v google-chrome || command -v chromium || true)}"
 if [ -n "$CHROME_BIN" ]; then
   export CHROME_BIN SITE_PORT=$((FAKE_PORT + 1))
-  export ALLOWED_ORIGINS="$ALLOWED_ORIGINS,http://127.0.0.1:$SITE_PORT"
+  export ALLOWED_ORIGINS="$ALLOWED_ORIGINS,http://127.0.0.1:$SITE_PORT,http://127.0.0.1:$((SITE_PORT + 7))"
   "$DENO" test --allow-all --lock=tests/deno.lock tests/integration/browser_test.ts || exit 1
+  export SHOT_DIR="${SHOT_DIR:-/workspace/portal/test-screens}"
+  "$DENO" test --allow-all --lock=tests/deno.lock tests/integration/persona_test.ts || exit 1
 else
   echo "SKIP browser test: no Chrome found"
 fi

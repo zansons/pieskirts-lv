@@ -100,7 +100,7 @@ Deno.test({ name: "portal end to end", sanitizeOps: false, sanitizeResources: fa
   await t.step("promote intake via CLI creates client, contact, auth user, case and checklist", async () => {
     const res = await cli("promote", intakeId, "--programme", "liaa_export_plan", "--title", "[TESTS-LEVI] LIAA eksporta plāns", "--template", "liaa_export_plan", "--folder", TMP + "/clients/paraugs");
     caseA = res.case_id; clientA = res.client_id;
-    assertEquals(res.requirements_added, 6);
+    assertEquals(res.requirements_added, 7);
     userA = (await q("select auth_user_id from contacts where email = 'paraugs@tests-levi.invalid'"))[0].auth_user_id;
     assert(userA);
     const again = await py(["bot/portal_cli.py", "--brand", "pieskirts", "promote", intakeId, "--programme", "x", "--title", "x"]);
@@ -180,7 +180,7 @@ Deno.test({ name: "portal end to end", sanitizeOps: false, sanitizeResources: fa
     assertEquals(wakes.filter((w) => w.subject.includes("Jaunumi lietā")).length, 1, r.out + r.err); // 2 uploads + text answer: ONE wake for case A
     assert(wakes.every((w) => w.subject.startsWith("[TESTS-LEVI]") || w.subject.includes("Jauns pieteikums")));
     const seen = await q("select status, scan_status from documents where case_id = $1 and direction = 'from_client'", [caseA]);
-    assert(seen.every((d: { status: string }) => d.status === "seen"));
+    assertEquals(seen.map((d: { status: string }) => d.status).sort(), ["rejected", "seen"]); // the fake pdf is rejected at once
     const dl: string[] = [];
     for await (const day of Deno.readDir(TMP + "/clients/paraugs/portal_uploads")) for await (const f of Deno.readDir(TMP + "/clients/paraugs/portal_uploads/" + day.name)) dl.push(day.name + "/" + f.name);
     assertEquals(dl.length, 2);

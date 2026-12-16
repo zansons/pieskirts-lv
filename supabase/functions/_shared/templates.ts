@@ -1,4 +1,4 @@
-// Fixed Latvian email templates (plain text). MELNRAKSTS: wait for Žanis's one time approval of the copy deck.
+// Fixed Latvian email templates (plain text). Copy validated 16.12.2026 (Levi, delegated by Žanis).
 // Emails never contain document contents or personal data beyond the company name and case title.
 import brand from "./brand.json" with { type: "json" };
 
@@ -39,7 +39,7 @@ export function render(template: string, vars: Vars): Mail {
       const items = Array.isArray(vars.items) ? (vars.items as unknown[]).map((x) => "  " + s(x)) : [];
       return {
         subject: "Trūkstošie dokumenti: " + s(vars.case_title),
-        text: ["Labdien!", "", "Lai turpinātu darbu pie \"" + s(vars.case_title) + "\", mums vēl ir vajadzīgs:", ...items, "",
+        text: ["Labdien!", "", "Lai turpinātu darbu pie \"" + s(vars.case_title) + "\", mums vēl nepieciešams:", ...items, "",
           "Failus varat augšupielādēt klienta portālā: " + brand.portal_url, footer(), "", sig()].join("\n"),
       };
     }

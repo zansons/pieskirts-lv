@@ -80,7 +80,7 @@ select test.fails('select internal_note from public.clients', 'A cannot read int
 select test.fails('select storage_path from public.documents', 'A cannot read storage_path column');
 select test.count_is('select id from public.contacts', 1, 'A sees only own contact row');
 select test.count_is($q$select id from public.case_requirements where case_id = 'bbbbbbbb-0000-4000-8000-0000000000e1'$q$, 0, 'A cannot see requirements of B');
-select test.count_is('select id from public.case_requirements', 6, 'A sees own 6 requirements');
+select test.count_is('select id from public.case_requirements', 7, 'A sees own 7 requirements');
 select test.count_is('select id from public.documents', 0, 'A sees no hidden or foreign documents');
 select test.count_is('select id from public.case_events', 1, 'A sees only own client_visible events');
 select test.count_is('select name from storage.objects', 0, 'A cannot list B or hidden objects');
@@ -166,7 +166,7 @@ select test.ok(public.queue_mail('a@tests-levi.invalid', 'statuss', null, '{}', 
 delete from public.email_suppressions;
 select test.ok((select count(*) from public.claim_outbox(50)) >= 0, 'claim_outbox runs');
 select test.ok((public.promote_intake((select id from public.intakes limit 1), 'c@tests-levi.invalid', 'C Tests', '[TESTS-LEVI] Klients C', '40000000003',
-  'liaa_voucher', '[TESTS-LEVI] C vaučers', 'pieteikums', 'liaa_voucher', null, 'bot:pieskirts') ->> 'requirements_added')::int = 6, 'promote creates client, contact, case and 6 requirements');
+  'liaa_voucher', '[TESTS-LEVI] C vaučers', 'pieteikums', 'liaa_voucher', null, 'bot:pieskirts') ->> 'requirements_added')::int = 8, 'promote creates client, contact, case and 8 requirements');
 select test.fails($q$select public.promote_intake(null, 'a@tests-levi.invalid', null, 'X', '40000000002', 'p', 't', null, null, null, 'bot')$q$, 'email of client A cannot be attached to client B');
 select test.ok((select status from public.intakes limit 1) = 'converted', 'intake marked converted');
 
@@ -179,5 +179,24 @@ select test.ok((public.retention_finish(array(select path from public.retention_
 select test.count_is($q$select id from public.cases where id = 'aaaaaaaa-0000-4000-8000-0000000000e1'$q$, 0, 'expired case gone');
 select test.ok((select count(*) from public.access_log where action = 'retention_run') = 1, 'retention writes access_log summary');
 select test.count_is($q$select id from public.cases where id = 'bbbbbbbb-0000-4000-8000-0000000000e1'$q$, 1, 'other case untouched');
+
+-- LIAA funded projects: documents kept 10 years from the decision (validator review 16.12.2026)
+select test.ok((public.close_case('bbbbbbbb-0000-4000-8000-0000000000e1', 12, 'bot:pieskirts', '2026-06-01') ->> 'delete_after')::timestamptz::date = '2036-06-01', 'funded case: kept 10 years from the LIAA decision');
+update public.cases set delete_after = now() - interval '1 day' where id = 'bbbbbbbb-0000-4000-8000-0000000000e1';
+select test.ok((select count(*) from public.retention_paths(500) where reason = 'case_expired') = 0, 'funded case: files not purged inside the 10 year window even if delete_after is wrong');
+select public.retention_finish('{}');
+select test.count_is($q$select id from public.cases where id = 'bbbbbbbb-0000-4000-8000-0000000000e1'$q$, 1, 'funded case: row not deleted inside the 10 year window');
+select public.close_case((select id from public.cases where title = '[TESTS-LEVI] C vaučers'), 12, 'bot:pieskirts');
+select test.ok((public.set_funding_decision((select id from public.cases where title = '[TESTS-LEVI] C vaučers'), '2026-01-10', 'bot:pieskirts') ->> 'delete_after')::timestamptz::date = '2036-01-10', 'decision recorded after closing extends retention');
+select test.ok((public.set_funding_decision((select id from public.cases where title = '[TESTS-LEVI] C vaučers'), '2025-01-10', 'bot:pieskirts') ->> 'delete_after')::timestamptz::date = '2036-01-10', 'retention is never shortened');
+select test.fails($q$select public.set_funding_decision((select id from public.cases where title = '[TESTS-LEVI] C vaučers'), '2099-01-01', 'bot')$q$, 'future decision date rejected');
+select test.ok((select delete_after::date from public.cases where title = '[TESTS-LEVI] C vaučers') = '2036-01-10', 'nothing changed by the rejected call');
+-- AI flag: default off, visible to the client, not writable by the client; staff only columns stay hidden
+select test.as_user('bbbbbbbb-0000-4000-8000-000000000001');
+select test.ok((select ai_processing_allowed from public.cases where id = 'bbbbbbbb-0000-4000-8000-0000000000e1') = false, 'client sees the AI flag, default off');
+select test.fails($q$update public.cases set ai_processing_allowed = true where id = 'bbbbbbbb-0000-4000-8000-0000000000e1'$q$, 'client cannot switch AI processing on');
+select test.fails($q$select liaa_decision_date from public.cases$q$, 'client cannot read liaa_decision_date');
+select test.fails($q$select delete_after from public.cases$q$, 'client cannot read delete_after');
+select test.count_is($q$select id from public.cases where title = '[TESTS-LEVI] C vaučers'$q$, 0, 'client B cannot see client C case');
 reset role;
 \echo ALL DB TESTS PASSED

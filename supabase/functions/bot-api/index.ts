@@ -126,7 +126,7 @@ async function route(req: Request, ctx: Ctx, parts: string[]): Promise<unknown> 
     return must(await db.from("contacts").insert({ client_id: uuid(str(body.client_id, 36)), email, full_name: str(body.full_name, 200) || null, auth_user_id: authId }).select("id, client_id, email").single());
   }
   if (m === "GET" && a === "cases" && !b) {
-    let q = db.from("cases").select("id, client_id, title, programme, stage, external_ref, authority_deadline, updated_at, closed_at, clients(name)").order("updated_at", { ascending: false }).limit(500);
+    let q = db.from("cases").select("id, client_id, title, programme, stage, external_ref, authority_deadline, updated_at, closed_at, ai_processing_allowed, liaa_decision_date, clients(name)").order("updated_at", { ascending: false }).limit(500);
     const since = ctx.params.get("updated_since");
     if (since) q = q.gte("updated_at", since);
     return must(await q);
@@ -140,6 +140,16 @@ async function route(req: Request, ctx: Ctx, parts: string[]): Promise<unknown> 
       if ("authority_deadline" in body) patch.authority_deadline = str(body.authority_deadline, 10) || null;
       if ("external_ref" in body) patch.external_ref = str(body.external_ref, 100) || null;
       if ("title" in body) patch.title = str(body.title, 200);
+      if ("ai_processing_allowed" in body) {
+        if (typeof body.ai_processing_allowed !== "boolean") throw new HttpError(400, "ai_processing_allowed_must_be_boolean");
+        patch.ai_processing_allowed = body.ai_processing_allowed;
+      }
+      if ("liaa_decision_date" in body) {
+        const d = str(body.liaa_decision_date, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) throw new HttpError(400, "bad_decision_date");
+        const r = await db.rpc("set_funding_decision", { p_case: id, p_decision: d, p_actor: ctx.actor });
+        if (r.error) throw new HttpError(400, r.error.message);
+      }
       if (Object.keys(patch).length) must(await db.from("cases").update(patch).eq("id", id).select("id"));
       if ("stage" in body || "stage_note_lv" in body) {
         const r = await db.rpc("set_case_stage", { p_case: id, p_stage: str(body.stage, 40) || null, p_note: "stage_note_lv" in body ? str(body.stage_note_lv, 500) : null, p_notify: body.notify === true, p_actor: ctx.actor });
@@ -190,7 +200,9 @@ async function route(req: Request, ctx: Ctx, parts: string[]): Promise<unknown> 
     }
     if (m === "POST" && c === "close") {
       need(ctx, "write");
-      const r = await db.rpc("close_case", { p_case: id, p_months: Number(body.months ?? 12), p_actor: ctx.actor });
+      const dec = body.liaa_decision_date ? str(body.liaa_decision_date, 10) : null;
+      if (dec && !/^\d{4}-\d{2}-\d{2}$/.test(dec)) throw new HttpError(400, "bad_decision_date");
+      const r = await db.rpc("close_case", { p_case: id, p_months: Number(body.months ?? 12), p_actor: ctx.actor, p_decision: dec });
       if (r.error) throw new HttpError(400, r.error.message);
       return r.data;
     }
@@ -242,7 +254,7 @@ async function route(req: Request, ctx: Ctx, parts: string[]): Promise<unknown> 
       const s = await db.storage.from(BUCKET).createSignedUrl(String(d.storage_path), 300, { download: String(d.original_name) });
       if (s.error) throw s.error;
       await db.from("access_log").insert({ actor: ctx.actor, action: "signed_url", case_id: d.case_id, document_id: id });
-      return { url: s.data.signedUrl, expires_in: 300, sha256: d.sha256, size_bytes: d.size_bytes, original_name: d.original_name, mime: d.mime };
+      return { url: s.data.signedUrl, expires_in: 300, sha256: d.sha256, size_bytes: d.size_bytes, original_name: d.original_name, mime: d.mime, requirement_id: d.requirement_id };
     }
     if (m === "PATCH" && !c) {
       need(ctx, "write");

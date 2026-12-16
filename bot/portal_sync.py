@@ -20,6 +20,8 @@ from portal_api import (Api, ApiError, BRANDS, STATE_DIR, atomic_write_json, cli
 HARD_TIMEOUT = 90
 WAKE_EVERY_SEC = 30 * 60
 MAX_RETRIES = 3
+BAD_FILE_REASON_LV = "Faila saturs neatbilst tā veidam (.{ext}), iespējams, fails ir bojāts vai pārdēvēts. Lūdzu, augšupielādējiet to vēlreiz."
+INFECTED_REASON_LV = "Pretvīrusu pārbaude failā atrada draudus, tāpēc to neatvērām. Lūdzu, pārbaudiet datoru un augšupielādējiet tīru failu."
 WAKE_TYPES = {"intake", "intake_update", "upload", "text_answer", "doc_deleted"}
 MAGIC = {
     "pdf": [b"%PDF"], "png": [b"\x89PNG\r\n\x1a\n"], "jpg": [b"\xff\xd8\xff"], "jpeg": [b"\xff\xd8\xff"],
@@ -75,7 +77,15 @@ def handle_upload(api, brand, ev, state, case_map, files_index):
         q.mkdir(parents=True, exist_ok=True)
         dest = Path(shutil.move(str(dest), q / dest.name))
         flags.append("ClamAV: inficēts, karantīnā")
-    api.call("PATCH", f"/documents/{doc_id}", {"status": "seen", "scan_status": scan})
+    bad = bool(flags)
+    api.call("PATCH", f"/documents/{doc_id}", {"status": "rejected" if bad else "seen", "scan_status": scan})
+    if bad and meta.get("requirement_id"):
+        # Tell the client at once (fixed Latvian text, no AI): the file is not what its name says or failed the virus scan.
+        reason = (BAD_FILE_REASON_LV if scan != "infected" else INFECTED_REASON_LV).replace("{ext}", ext or "?")
+        try:
+            api.call("PATCH", f"/requirements/{meta['requirement_id']}", {"status": "rejected", "reject_reason_lv": reason})
+        except ApiError as e:
+            flags.append("neizdevās atzīmēt prasību: " + str(e))
     files_index[doc_id] = {"case_id": ev["case_id"], "path": str(dest), "sha256": sha}
     return {"file": str(dest), "flags": flags, "name": name}
 
@@ -90,6 +100,9 @@ def wake(brand, pending, mode, poller_dir):
         subject = "[PORTĀLS] " + ("Jauns pieteikums" if kind == "portal_intake" else "Jaunumi lietā") + ": " + label
         if p.get("test"):
             subject = "[TESTS-LEVI] " + subject
+        if kind == "portal_upload" and not p.get("ai"):
+            # Default: no AI reading of document contents without the client's written consent (PORTAL.md, AI).
+            subject += " (MI: saturu nelasīt, pārskata Žanis)"
         msgs.append({"message_id": f"portal:{brand}:{key}:{max(p['event_ids'])}", "from": BRANDS[brand]["from"],
                      "subject": subject[:200], "received": str(int(time.time() * 1000)), "_kind": kind, "_detail": p})
     if mode == "print":
@@ -163,6 +176,7 @@ def run(brand, mode, poller_dir):
                 if result.get("file"):
                     p["files"].append(result["file"])
                 p["flags"].extend(result.get("flags", []))
+                p["ai"] = bool((case_map.get(ev.get("case_id") or "") or {}).get("ai"))
                 title = (case_map.get(ev.get("case_id") or "") or {}).get("title")
                 if title:
                     p["title"] = title

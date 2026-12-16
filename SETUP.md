@@ -70,8 +70,9 @@ Dashboard > Authentication:
 2. **URL Configuration**: Site URL `https://pieskirts.lv/portals/`, redirect URLs `https://pieskirts.lv/portals/` only
    (add a deploy preview URL only while testing).
 3. **Emails > SMTP Settings** (custom SMTP, Zoho US data centre):
-   - Host: `smtppro.zoho.com` (what Zoho's admin console shows for the paid pieskirts.lv organisation, see
-     /workspace/zoho/pieskirts_dns.md). If Zoho rejects the login there, use `smtp.zoho.com`. Port **465** (SSL).
+   - Host: `smtppro.zoho.com`, port **465** (SSL). Settled 16.12.2026: pieskirts.lv is a paid Zoho organisation on the
+     US data centre (Zoho help: smtppro for paid organisation users; smtp.zoho.com only for personal and free organisation
+     users, which is iesniegts.lv). See PORTAL.md, Decisions 7.
    - Username: `info@pieskirts.lv`. Password: the Zoho **app specific password** (not the account password).
    - Sender email `info@pieskirts.lv`, sender name `Piešķirts`.
    - Rate limit: emails sent per hour 30.
@@ -96,7 +97,7 @@ Secrets (Dashboard > Edge Functions > Secrets, or CLI). SUPABASE_URL and the key
 | ALLOWED_ORIGINS | `https://pieskirts.lv` (add `https://deploy-preview-*--strong-pastelito-6cfe66.netlify.app` only while testing previews) |
 | CRON_SECRET | random 48+ chars (same value goes into Vault in step 7) |
 | IP_HASH_SALT | random 48+ chars (IP addresses are stored only as a daily salted hash, removed after 30 days) |
-| SMTP_HOST | `smtppro.zoho.com` (or `smtp.zoho.com`, same as Auth) |
+| SMTP_HOST | `smtppro.zoho.com` (same as Auth) |
 | SMTP_PORT | `465` (Edge Functions block outbound 25 and 587) |
 | SMTP_USER | `info@pieskirts.lv` |
 | SMTP_PASS | Zoho app specific password |

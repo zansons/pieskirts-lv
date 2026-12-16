@@ -126,7 +126,7 @@ grant select on public.stages to anon, authenticated;
 grant select (id, name, reg_no, legal_form) on public.clients to authenticated;
 grant select (id, client_id, email, full_name, last_login_at) on public.contacts to authenticated;
 grant select (id, client_id, programme, title, stage, stage_note_lv, external_ref, authority_deadline,
-  opened_at, closed_at, updated_at) on public.cases to authenticated;
+  opened_at, closed_at, updated_at, ai_processing_allowed) on public.cases to authenticated;
 grant select (id, case_id, due_date, label_lv, kind, done) on public.case_deadlines to authenticated;
 grant select (id, case_id, code, label_lv, help_lv, kind, required, status, answer_text, reject_reason_lv,
   due_date, sort) on public.case_requirements to authenticated;
@@ -382,15 +382,44 @@ begin
   return jsonb_build_object('emails_queued', v_queued, 'open_items', jsonb_array_length(v_items), 'actor', p_actor);
 end $$;
 
-create or replace function public.close_case(p_case uuid, p_months int, p_actor text) returns jsonb
+-- Retention period of a closed case: p_months after closing (default 12). For a project with a LIAA (EU funded)
+-- support decision the documents are kept at least 10 years from the decision date: the support recipient must keep
+-- them that long (LIAA support contract clause 10, de minimis Regulation (EU) 2023/2831 art. 6(3)), and we keep our
+-- copy for the client for the same period.
+create or replace function private.case_keep_until(p_closed timestamptz, p_months int, p_decision date) returns timestamptz
+language sql immutable set search_path = '' as $$
+  select greatest(p_closed + make_interval(months => coalesce(p_months, 12)),
+                  case when p_decision is null then null else (p_decision + interval '10 years')::timestamptz end)
+$$;
+
+create or replace function public.close_case(p_case uuid, p_months int, p_actor text, p_decision date default null) returns jsonb
 language plpgsql security definer set search_path = '' as $$
+declare v_until timestamptz;
 begin
-  update public.cases set closed_at = now(), delete_after = now() + make_interval(months => coalesce(p_months, 12))
-    where id = p_case and closed_at is null;
+  update public.cases set closed_at = now(), liaa_decision_date = coalesce(p_decision, liaa_decision_date),
+         delete_after = private.case_keep_until(now(), p_months, coalesce(p_decision, liaa_decision_date))
+    where id = p_case and closed_at is null
+    returning delete_after into v_until;
   if not found then raise exception 'not_found_or_closed' using errcode = 'P0002'; end if;
   insert into public.case_events (case_id, type, actor, payload, client_visible)
-  values (p_case, 'case_closed', p_actor, jsonb_build_object('delete_after_months', coalesce(p_months, 12)), false);
-  return jsonb_build_object('case_id', p_case, 'closed', true);
+  values (p_case, 'case_closed', p_actor, jsonb_build_object('delete_after_months', coalesce(p_months, 12), 'delete_after', v_until), false);
+  return jsonb_build_object('case_id', p_case, 'closed', true, 'delete_after', v_until);
+end $$;
+
+-- Record a LIAA support decision (open or closed case). A closed case's retention is extended, never shortened.
+create or replace function public.set_funding_decision(p_case uuid, p_decision date, p_actor text) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare v_until timestamptz;
+begin
+  if p_decision is null or p_decision > current_date then raise exception 'bad_decision_date' using errcode = '22023'; end if;
+  update public.cases set liaa_decision_date = p_decision,
+         delete_after = case when closed_at is null then delete_after
+                             else greatest(delete_after, (p_decision + interval '10 years')::timestamptz) end
+    where id = p_case returning delete_after into v_until;
+  if not found then raise exception 'not_found' using errcode = 'P0002'; end if;
+  insert into public.access_log (actor, action, case_id, detail)
+  values (p_actor, 'funding_decision', p_case, jsonb_build_object('decision', p_decision, 'delete_after', v_until));
+  return jsonb_build_object('case_id', p_case, 'liaa_decision_date', p_decision, 'delete_after', v_until);
 end $$;
 
 -- Retention: step 1 lists storage paths to remove; the worker removes them via the Storage API;
@@ -398,7 +427,8 @@ end $$;
 create or replace function public.retention_paths(p_limit int default 500) returns table (path text, reason text)
 language sql security definer set search_path = '' as $$
   (select d.storage_path, 'case_expired' from public.documents d join public.cases k on k.id = d.case_id
-     where k.delete_after < now() and d.purged_at is null)
+     where k.delete_after < now() and d.purged_at is null
+       and (k.liaa_decision_date is null or k.liaa_decision_date + interval '10 years' < now()))
   union all
   (select d.storage_path, 'client_deleted' from public.documents d
      where d.deleted_at is not null and d.deleted_at < now() - interval '1 day' and d.purged_at is null)
@@ -416,6 +446,7 @@ begin
   update public.documents set purged_at = now() where storage_path = any (coalesce(p_purged, '{}')) and purged_at is null;
   get diagnostics v_docs = row_count;
   delete from public.cases k where k.delete_after < now()
+    and (k.liaa_decision_date is null or k.liaa_decision_date + interval '10 years' < now())
     and not exists (select 1 from public.documents d where d.case_id = k.id and d.purged_at is null);
   get diagnostics v_cases = row_count;
   delete from public.intakes i where i.delete_after < now()

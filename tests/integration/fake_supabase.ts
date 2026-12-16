@@ -13,6 +13,7 @@ export const SECRET = E("TEST_SECRET_KEY"), PUB = E("TEST_PUBLISHABLE_KEY"), JWT
 export const pool = new pg.Pool({ host: E("PGHOST"), user: "postgres", database: "postgres", max: 4 });
 export const otpSent: string[] = [];
 const blobs = new Map<string, Uint8Array>();
+const usedHashes = new Set<string>();
 
 const b64url = (b: Uint8Array | string) => btoa(typeof b === "string" ? b : String.fromCharCode(...b)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
 export async function jwt(claims: Record<string, unknown>): Promise<string> {
@@ -139,8 +140,10 @@ async function auth(req: Request, path: string): Promise<Response> {
   // Browser login: code 123456 or token_hash "testhash:<email>" for any existing auth user. LOCAL TEST ONLY.
   if (req.method === "POST" && path === "/verify") {
     const b = await req.json();
-    const email = b.token_hash ? String(b.token_hash).replace(/^testhash:/, "") : b.email;
-    const ok = b.token_hash ? String(b.token_hash).startsWith("testhash:") : b.token === "123456";
+    // Like GoTrue: a link (token_hash) works once; "expiredhash:<email>" stands for a link older than otp_expiry.
+    const email = b.token_hash ? String(b.token_hash).replace(/^(testhash|expiredhash):/, "") : b.email;
+    const ok = b.token_hash ? String(b.token_hash).startsWith("testhash:") && !usedHashes.has(String(b.token_hash)) : b.token === "123456";
+    if (ok && b.token_hash) usedHashes.add(String(b.token_hash));
     const u = await pool.query("select id, email from auth.users where email = $1", [email]);
     if (!ok || !u.rowCount) return J({ code: 403, error_code: "otp_expired", msg: "Token has expired or is invalid" }, 403);
     return J(await session(u.rows[0]));

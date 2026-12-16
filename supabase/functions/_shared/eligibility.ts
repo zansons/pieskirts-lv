@@ -5,7 +5,7 @@ export type Condition = {
 };
 export type Programme = {
   code: string; name_lv: string; status: "open" | "closed" | "unknown"; source_url: string;
-  checked_on: string | null; conditions: Condition[];
+  checked_on: string | null; conditions: Condition[]; facts_lv?: string;
 };
 export type Rules = {
   version: string; stale_after_days: number; service_map: Record<string, string[]>;
@@ -14,7 +14,7 @@ export type Rules = {
   verdicts_lv: { pass: string; unclear: string; fail: string };
   stale_text_lv: string; no_conditions_text_lv: string; disclaimer_lv: string;
 };
-export type ProgrammeResult = { code: string; name_lv: string; verdict: "pass" | "unclear" | "fail"; verdict_lv: string; reasons_lv: string[]; source_url: string };
+export type ProgrammeResult = { code: string; name_lv: string; verdict: "pass" | "unclear" | "fail"; verdict_lv: string; reasons_lv: string[]; source_url: string; facts_lv?: string };
 export type EligibilityResult = { rules_version: string; programmes: ProgrammeResult[]; notes_lv: string[]; disclaimer_lv: string };
 
 const UNKNOWN = "Nezinu";
@@ -56,7 +56,7 @@ export function evaluate(rules: Rules, service: string, answers: Record<string, 
     let verdict: ProgrammeResult["verdict"] = anyFail ? "fail" : anyUnclear ? "unclear" : "pass";
     if (stale && verdict === "pass") verdict = "unclear";
     if (stale) reasons.push(rules.stale_text_lv);
-    out.push({ code: p.code, name_lv: p.name_lv, verdict, verdict_lv: rules.verdicts_lv[verdict], reasons_lv: reasons, source_url: p.source_url });
+    out.push({ code: p.code, name_lv: p.name_lv, verdict, verdict_lv: rules.verdicts_lv[verdict], reasons_lv: reasons, source_url: p.source_url, facts_lv: p.facts_lv });
   }
   const notes = codes.length === 0 ? [rules.no_programme_text_lv, ...rules.notes_lv] : [...rules.notes_lv];
   return { rules_version: rules.version, programmes: out, notes_lv: notes, disclaimer_lv: rules.disclaimer_lv };

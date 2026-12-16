@@ -2,7 +2,7 @@
 
 Spec: /workspace/portal/SPEC.md on Levi's box. Setup steps: SETUP.md. Box scripts: bot/README.md.
 
-**Status: draft.** All client facing Latvian text is a MELNRAKSTS for Žanis's approval (banner on /portals/).
+**Status: draft PR, not live.** Copy, rules and policies validated 16.12.2026 (see Decisions). Waiting for Supabase, payment and DPA.
 
 ## What is in this branch
 
@@ -56,28 +56,57 @@ Spec: /workspace/portal/SPEC.md on Levi's box. Setup steps: SETUP.md. Box script
   all other client emails wait until 07:00 Riga.
 - Supabase JS is vendored (portals/vendor) instead of loaded from a CDN, so the CSP stays `script-src 'self'`.
 
-## Copy and decisions for Žanis (draft, needs approval)
+## Decisions (validator review, 16.12.2026)
 
-1. All Latvian text in portals/index.html, portal.js (T object), form.js (result box and step 2), templates.ts,
-   login_code.html, stage labels (migration 3), checklist templates (migration 3) and rules/pieskirts.json.
-2. Legal: data controller details for the privacy policy (Žanis Peiners as a natural person? address?), and the
-   privacy policy section below.
-3. GDPR and AI: may client documents uploaded to the portal be processed by AI assistants (Levi / Piešķirts bot)?
-   That needs to be stated in the privacy policy and probably in the contract.
-4. Retention periods above (especially 12 months after a case closes; LIAA projects may need documents longer).
-5. Supabase Pro (about 25 USD per month) before real documents; DPA signature.
-6. Programme rules: recheck the official pages and update checked_on, otherwise everything stays jāprecizē.
+Žanis delegated the copy, rules and policy approvals to Levi on 16.12.2026 ("do the approvals yourself as validator").
+Payment (Supabase Pro, about 25 USD per month) and the Supabase DPA signature stay with Žanis. The portal is still not live.
 
-### Draft privacy policy section (MELNRAKSTS, not yet on the site)
+1. **Copy**: all Latvian text was reviewed for grammar, clarity and house style (no em or en dashes; tools/check_dashes.py).
+   The MELNRAKSTS banner and markers are removed. Changes: login hint wording, reminder email wording, stage label
+   "Atskaites un maksājuma pieprasījumi", disclaimer ("uzvaras garantiju" was tender wording; now "Atbalsta piešķiršanu
+   negarantējam"), checklists aligned with liaa.business.gov.lv (export plan: cost justification and self check score;
+   voucher: product description, 3 offer price survey, conflict of interest certificate required since 12.11.2026).
+2. **Programme rules** rechecked 16.12.2026 on liaa.business.gov.lv (checked_on updated, so verdicts can be "atbilst"):
+   - Export plan: SMEs only; up to 40 000 EUR per year (de minimis), 60 %, max 30 % of last closed year's net turnover;
+     applications until 31.12.2027 or while funds last; payment requests by 31 March of the next year (31.03.2028 for 2027);
+     self check score at least 9; newly founded companies or no turnover in the last closed year cannot apply (was "warn",
+     now "fail"); excluded sectors trade, financial intermediation (except fintech), gambling, tobacco, primary agriculture,
+     fishing and aquaculture (new step 2 question "sector").
+   - Innovation voucher: SMEs only (new "fail" check); 10 000 EUR (100 %), 25 000 EUR (85 %), design 5 000 EUR (85 %),
+     highly qualified staff 25 000 EUR (45 %); while funds last, implementation 12 months, not after 29.02.2028.
+   - EK project preparation: now up to 15 000 EUR (was 10 000 EUR), 50 %; costs only after applying to LIAA; payment request
+     by 31.08.2029; large companies only together with SMEs (warn).
+   - Digitalisation and AI programme: closed since 07.11.2025, LIAA does not plan to reopen it (stays hidden).
+   - Tax debt: LIAA limit is 150 EUR (EK projects 1 000 EUR); kept as "warn".
+3. **Pricing**: the landing page (LV, EN, RU), the provisional result and the case page (stages lemums, atskaites,
+   pabeigts) say that reports and payment requests are not included in the fixed fee or the success fee in any option and
+   cost 100 to 200 EUR each, agreed before work starts (Žanis, 09.12.2026).
+4. **Data controller**: Žanis Peiners, natural person, brand Piešķirts, no registration number (business not registered),
+   contact info@pieskirts.lv, exactly as the live privacy policy and footer already state. No postal address is published;
+   GDPR art. 13 is met with the email contact. Add an address only if Žanis wants one (single item for him, not a blocker).
+5. **AI processing (conservative default)**: the eligibility check is rules, not AI. Uploaded document contents are reviewed
+   by a person only; AI assistants get metadata only (file name, type, size, checklist status). AI reading of document
+   contents needs the client's written consent (contract or email), recorded per case with
+   `portal_cli.py ai <case> allow|deny` (column cases.ai_processing_allowed, default false, readable but not writable by the
+   client, shown on the case page). Until then portal_sync adds "(MI: saturu nelasīt, pārskata Žanis)" to the wake subject.
+   Client data is never used for model training (contract clause 5.5). Stated in privacy policy section 5.a.
+6. **Retention**: intakes without a case 6 months; closed cases 12 months after closing; for a project with a LIAA support
+   decision the documents are kept 10 years from the decision date, because the support recipient must keep them that long
+   (LIAA support contract clause 10.1 and 10.2, de minimis Regulation (EU) 2023/2831 art. 6(3); the EU funds rule, Regulation
+   (EU) 2021/1060 art. 82, is 5 years from 31 December of the last payment year, so 10 years covers both). Record it with
+   `portal_cli.py funding <case> YYYY-MM-DD` or `close <case> --liaa-decision YYYY-MM-DD`. SQL: cases.liaa_decision_date,
+   private.case_keep_until(), set_funding_decision(); retention_paths/retention_finish never purge a funded case inside the
+   10 year window. A client's erasure request (delete-case) still works: we keep the copy for the client, not for LIAA.
+7. **SMTP**: `smtppro.zoho.com:465` (SSL) for info@pieskirts.lv. The Zoho Mail API shows a domain based account on the
+   US data centre in the paid organisation (IMAP host imappro), and Zoho's help page lists smtppro for paid organisation
+   users and smtp.zoho.com for personal and free organisation users. iesniegts.lv (free org, imap.zoho.com) uses
+   `smtp.zoho.com:465`. A live SMTP login could not be tested from the box (outbound SMTP is cut during the TLS handshake on
+   465 and 587 for every Zoho host) and the box has no SMTP password (only Mail API OAuth). send-mail now defaults to smtppro.
+8. **Privacy policy**: privatuma-politika.html has the portal data, purposes, retention, Supabase Frankfurt, section 5.a on
+   AI and the localStorage session; privacy-en.html and privacy-ru.html have a short summary section.
 
-> **Klienta portāls.** Ja izmantojat pieteikuma formu vai klienta portālu, mēs apstrādājam jūsu vārdu, e-pasta adresi,
-> uzņēmuma nosaukumu un reģistrācijas numuru, jūsu atbildes uz atbilstības jautājumiem un dokumentus, kurus augšupielādējat.
-> Mērķis: izvērtēt atbilstību atbalsta programmām un sagatavot pieteikumu pēc jūsu pasūtījuma. Tiesiskais pamats: līguma
-> noslēgšana un izpilde. Dati glabājas Supabase (datu centrs Frankfurtē, Vācijā), e-pasti tiek sūtīti caur Zoho Mail.
-> Pieteikumus bez noslēgta līguma dzēšam pēc 6 mēnešiem, lietas datus un dokumentus 12 mēnešus pēc lietas slēgšanas,
-> rezerves kopijās tie var saglabāties vēl līdz 7 dienām. Jūs varat jebkurā laikā lūgt piekļuvi saviem datiem, to
-> labošanu vai dzēšanu, rakstot uz info@pieskirts.lv. [Jāpapildina: pārzinis un adrese; vai dokumentu apstrādē tiek
-> izmantoti mākslīgā intelekta rīki.]
+Still with Žanis: connect Supabase (OAuth), approve Supabase Pro (Pay tap) and sign the Supabase DPA before real client
+documents; optionally add the AI consent clause to the contract template (/workspace/granti/contract_template.md 5.5).
 
 ## Porting to iesniegts.lv (not started)
 

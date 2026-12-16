@@ -1,4 +1,4 @@
-/* Klienta portāls v1 (MELNRAKSTS tekstiem). Vanilla JS, bez iekļautiem skriptiem; lietotāja dati tikai caur textContent. */
+/* Klienta portāls v1 (teksti pārbaudīti 16.12.2026). Vanilla JS, bez iekļautiem skriptiem; lietotāja dati tikai caur textContent. */
 (function () {
   "use strict";
   var CFG = window.PORTAL_CONFIG || {};
@@ -23,7 +23,10 @@
     sending: "Sūtām…",
     chips: { missing: "Trūkst", uploaded: "Augšupielādēts", accepted: "Pieņemts", rejected: "Jālabo", not_needed: "Nav vajadzīgs" },
     docStatus: { "new": "Jauns", seen: "Saņemts", accepted: "Pieņemts", rejected: "Jālabo" },
-    kinds: { client: "Jums", us: "Mums", authority: "Iestādes termiņš" }
+    kinds: { client: "Jums", us: "Mums", authority: "Iestādes termiņš" },
+    reportsPrice: "Atskaites un maksājuma pieprasījumi nav iekļauti fiksētajā maksā vai veiksmes maksā: katra atskaite vai maksājuma pieprasījums maksā 100 līdz 200 EUR, cenu saskaņojam pirms darba.",
+    aiNo: "Jūsu dokumentu saturu apstrādā tikai cilvēks. Mākslīgā intelekta rīkus tiem neizmantojam bez jūsu rakstiskas piekrišanas.",
+    aiYes: "Ar jūsu rakstisku piekrišanu dokumentu pārbaudē izmantojam mākslīgā intelekta rīkus. Tie jūsu datus neizmanto modeļu apmācībai."
   };
 
   var $ = function (id) { return document.getElementById(id); };
@@ -160,7 +163,7 @@
   async function renderCase(id, done) { // done: success message to show after the reload
     show("v-case"); say(T.loading);
     var body = $("case-body"); body.textContent = "";
-    var c = await sb.from("cases").select("id, client_id, title, stage, stage_note_lv, authority_deadline, closed_at").eq("id", id).maybeSingle();
+    var c = await sb.from("cases").select("id, client_id, title, stage, stage_note_lv, authority_deadline, closed_at, ai_processing_allowed").eq("id", id).maybeSingle();
     if (c.error || !c.data) { say(""); $("h-case").textContent = "Pieteikums nav atrasts"; return; }
     var k = c.data;
     var r = await Promise.all([
@@ -185,6 +188,7 @@
     });
     body.appendChild(ol);
     if (k.stage_note_lv) body.appendChild(el("p", { "class": "stage-note", text: k.stage_note_lv }));
+    if (["lemums", "atskaites", "pabeigts"].indexOf(k.stage) >= 0) body.appendChild(el("p", { "class": "meta", text: T.reportsPrice }));
 
     // 2. Termiņi
     var items = dls.map(function (d) { return { date: d.due_date, label: d.label_lv, kind: d.kind, done: d.done }; });
@@ -245,6 +249,7 @@
     // 5. Jūsu augšupielādētie faili
     var mine = docs.filter(function (d) { return d.direction === "from_client"; });
     body.appendChild(el("h2", { "class": "psec", text: "Jūsu augšupielādētie faili" }));
+    body.appendChild(el("p", { "class": "meta", text: k.ai_processing_allowed ? T.aiYes : T.aiNo }));
     if (!mine.length) body.appendChild(el("p", { "class": "meta", text: "Vēl neesat augšupielādējuši nevienu failu." }));
     else {
       var ul3 = el("ul", { "class": "plist" });

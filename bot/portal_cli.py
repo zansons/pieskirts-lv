@@ -15,7 +15,9 @@
   portal_cli.py --brand pieskirts deadline add <case_id> YYYY-MM-DD "label" [--kind client|us|authority]
   portal_cli.py --brand pieskirts publish <case_id> <file> [--name "..."] [--requirement <req_id>]
   portal_cli.py --brand pieskirts remind <case_id>
-  portal_cli.py --brand pieskirts close <case_id> [--months 12]
+  portal_cli.py --brand pieskirts close <case_id> [--months 12] [--liaa-decision YYYY-MM-DD]
+  portal_cli.py --brand pieskirts funding <case_id> YYYY-MM-DD       (LIAA decision date: keeps the documents 10 years from it)
+  portal_cli.py --brand pieskirts ai <case_id> allow|deny            (only with the client's written consent; default deny)
   portal_cli.py --brand pieskirts export-case <case_id> --out DIR
   portal_cli.py --brand pieskirts delete-case <case_id> --yes
   portal_cli.py --brand pieskirts map <case_id> <folder> [--title "..."]
@@ -34,7 +36,7 @@ def out(x):
     print(json.dumps(x, ensure_ascii=False, indent=2, default=str))
 
 
-def set_map(case_id, folder=None, title=None):
+def set_map(case_id, folder=None, title=None, ai=None):
     p = STATE_DIR / "case_map.json"
     m = load_json(p, {})
     e = m.setdefault(case_id, {})
@@ -42,6 +44,8 @@ def set_map(case_id, folder=None, title=None):
         e["folder"] = str(Path(folder).resolve())
     if title:
         e["title"] = title
+    if ai is not None:
+        e["ai"] = bool(ai)
     atomic_write_json(p, m)
     return e
 
@@ -82,7 +86,9 @@ def main(argv=None):
     x = ds.add_parser("replace"); x.add_argument("case_id"); x.add_argument("json_file", help='[{"due_date": "...", "label_lv": "...", "kind": "client"}]')
     p = sp.add_parser("publish"); p.add_argument("case_id"); p.add_argument("file"); p.add_argument("--name"); p.add_argument("--requirement")
     p = sp.add_parser("remind"); p.add_argument("case_id")
-    p = sp.add_parser("close"); p.add_argument("case_id"); p.add_argument("--months", type=int, default=12)
+    p = sp.add_parser("close"); p.add_argument("case_id"); p.add_argument("--months", type=int, default=12); p.add_argument("--liaa-decision")
+    p = sp.add_parser("funding"); p.add_argument("case_id"); p.add_argument("decision_date")
+    p = sp.add_parser("ai"); p.add_argument("case_id"); p.add_argument("mode", choices=["allow", "deny"])
     p = sp.add_parser("export-case"); p.add_argument("case_id"); p.add_argument("--out", required=True)
     p = sp.add_parser("delete-case"); p.add_argument("case_id"); p.add_argument("--yes", action="store_true")
     p = sp.add_parser("map"); p.add_argument("case_id"); p.add_argument("folder"); p.add_argument("--title")
@@ -154,7 +160,17 @@ def main(argv=None):
     if a.cmd == "remind":
         return out(api.call("POST", f"/cases/{a.case_id}/notify", {"template": "trukst_dokumenti"}))
     if a.cmd == "close":
-        return out(api.call("POST", f"/cases/{a.case_id}/close", {"months": a.months}))
+        body = {"months": a.months}
+        if a.liaa_decision:
+            body["liaa_decision_date"] = a.liaa_decision
+        return out(api.call("POST", f"/cases/{a.case_id}/close", body))
+    if a.cmd == "funding":
+        return out(api.call("PATCH", f"/cases/{a.case_id}", {"liaa_decision_date": a.decision_date}))
+    if a.cmd == "ai":
+        allowed = a.mode == "allow"
+        res = api.call("PATCH", f"/cases/{a.case_id}", {"ai_processing_allowed": allowed})
+        res["case_map"] = set_map(a.case_id, ai=allowed)
+        return out(res)
     if a.cmd == "export-case":
         res = api.call("GET", f"/cases/{a.case_id}/export")
         outdir = Path(a.out)

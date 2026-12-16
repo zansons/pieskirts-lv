@@ -116,6 +116,7 @@ const PORTAL_TIMEOUT_MS = 10000;
       const h = el("p"); h.appendChild(el("strong", null, p.name_lv + ": "));
       h.appendChild(el("span", "verdict " + p.verdict, p.verdict_lv)); block.appendChild(h);
       const ul = el("ul"); (p.reasons_lv || []).forEach((t) => ul.appendChild(el("li", null, t))); block.appendChild(ul);
+      if (p.facts_lv) block.appendChild(el("p", "hint", p.facts_lv));
       const a = el("a", null, "Programmas avots"); a.href = p.source_url; a.rel = "noopener"; a.target = "_blank"; block.appendChild(a);
       resultBox.appendChild(block);
     });

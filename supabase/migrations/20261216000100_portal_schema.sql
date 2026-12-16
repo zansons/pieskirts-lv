@@ -89,6 +89,8 @@ create table public.cases (
   opened_at timestamptz not null default now(),
   closed_at timestamptz,
   delete_after timestamptz,
+  liaa_decision_date date,                          -- LIAA (or other EU funded) support decision; keeps project documents 10 years from it
+  ai_processing_allowed boolean not null default false, -- client's written consent that AI assistants may read uploaded document contents
   updated_at timestamptz not null default now()
 );
 create index cases_client_idx on public.cases (client_id);
