@@ -1,5 +1,5 @@
 /* Klienta portāla konfigurācija (publiska, bez noslēpumiem).
- * Pagaidām (tikai deploy preview, zars portal-v1) šeit ir ierakstīts pieskirts-portal projekts.
+ * Šeit ir ierakstīts produkcijas projekts pieskirts-portal (https://pieskirts.lv).
  * Netlify build (tools/netlify-build.sh) pārraksta šo failu no vides mainīgajiem
  * PORTAL_SUPABASE_URL un PORTAL_SUPABASE_PUBLISHABLE_KEY. Kamēr vērtības ir paraugi,
  * portāls rāda "vēl nav pieejams" un pieteikuma forma strādā kā līdz šim (Web3Forms). */
