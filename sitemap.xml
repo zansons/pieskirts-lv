@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://pieskirts.lv/</loc>
-    <lastmod>2026-11-07</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <xhtml:link rel="alternate" hreflang="lv" href="https://pieskirts.lv/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://pieskirts.lv/en.html"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://pieskirts.lv/ru.html"/>
@@ -41,5 +41,21 @@
     <xhtml:link rel="alternate" hreflang="lv" href="https://pieskirts.lv/privatuma-politika.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://pieskirts.lv/privacy-en.html"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://pieskirts.lv/privacy-ru.html"/>
+  </url>
+  <url>
+    <loc>https://pieskirts.lv/liaa-eksporta-atbalsta-darbibu-plans.html</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://pieskirts.lv/liaa-inovaciju-vauceri.html</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://pieskirts.lv/altum-starta-aizdevums-un-atbalsts.html</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://pieskirts.lv/es-fondu-un-grantu-pieteikuma-sagatavosana.html</loc>
+    <lastmod>2026-12-24</lastmod>
   </url>
 </urlset>
