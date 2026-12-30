@@ -1,0 +1,32 @@
+# Piešķirts
+
+> Piešķirts palīdz Latvijas uzņēmumiem sagatavot grantu un atbalsta pieteikumus: pārbaudām atbilstību LIAA, ALTUM, CFLA un ES fondu programmām un sagatavojam pieteikumu no uzņēmuma faktiem. Sākotnējā atbilstības pārbaude ir bez maksas.
+> Piešķirts helps Latvian companies prepare grant and business support applications (LIAA, ALTUM, CFLA, EU funds). The initial eligibility check is free.
+
+Pakalpojumu sniedz Žanis Peiners. Saziņa: info@pieskirts.lv. Valodas: latviešu, angļu, krievu. Esam neatkarīgs pakalpojumu sniedzējs un nepārstāvam LIAA, ALTUM vai CFLA; atbalsta piešķiršanu negarantējam, jo lēmumu pieņem atbalsta sniedzējs.
+
+## Cenas (PVN netiek piemērots)
+- Atbilstības pārbaude: 0 €
+- Grantu pieteikumi, A variants: 8 % no atbalsta tikai veiksmes gadījumā (min. 400 €, maks. 5 000 €)
+- Grantu pieteikumi, B variants: fiksēta maksa 490–990 € par programmu
+- Grantu pieteikumi, C variants: 150–250 € avanss + 3 % veiksmes gadījumā
+- Atskaites un maksājuma pieprasījumi pēc atbalsta piešķiršanas: 100 līdz 200 € par katru
+- ALTUM starta aizdevuma pieteikums: 690 € fiksēti (490 €, ja aizdevums nepārsniedz 25 000 €), vai 150 € avanss + 3 %, vai 4 % no piešķirtā aizdevuma (ne mazāk kā 690 €)
+
+## Galvenās lapas
+- Sākums: https://pieskirts.lv/
+- English: https://pieskirts.lv/en.html
+- Русский: https://pieskirts.lv/ru.html
+- ES fondu un LIAA grantu pieteikuma sagatavošana: https://pieskirts.lv/es-fondu-un-grantu-pieteikuma-sagatavosana.html
+- LIAA eksporta atbalsta darbību plāns (60 % grants līdz 40 000 € gadā): https://pieskirts.lv/liaa-eksporta-atbalsta-darbibu-plans.html
+- LIAA inovāciju vaučeri (līdz 25 000 €): https://pieskirts.lv/liaa-inovaciju-vauceri.html
+- LIAA atbalsts Eiropas Komisijas projektu izstrādei (līdz 15 000 €): https://pieskirts.lv/liaa-ek-projektu-izstrades-atbalsts.html
+- ALTUM starta aizdevums un atbalsta programmas: https://pieskirts.lv/altum-starta-aizdevums-un-atbalsts.html
+- De minimis atbalsta pārbaude un veidlapa VID EDS: https://pieskirts.lv/de-minimis-atbalsta-parbaude-eds.html
+- LIAA atskaites un maksājuma pieprasījums: https://pieskirts.lv/liaa-atskaites-un-maksajuma-pieprasijums.html
+- Privātuma politika: https://pieskirts.lv/privatuma-politika.html
+
+## Saistītā vietne
+- Iesniegts, publisko iepirkumu piedāvājumu sagatavošana: https://iesniegts.lv/
+
+Sitemap: https://pieskirts.lv/sitemap.xml
